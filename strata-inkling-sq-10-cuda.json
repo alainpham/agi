@@ -29,5 +29,5 @@
  "open_browser": false,
  "drafting": "dspark",
  "fit_max_tokens": true,
- "reasoning_budget_tokens": 2048
+ "reasoning_budget_tokens": 1024
 }

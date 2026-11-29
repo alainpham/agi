@@ -34,7 +34,7 @@
  "gpus_asked": true,
  "open_browser": false,
  "reasoning_effort": 0.4,
- "reasoning_budget_tokens": 2048,
+ "reasoning_budget_tokens": 1024,
  "vision": {
   "exe": "/home/user/agi/PolyStrata/engine-poly-cuda/strata-vision",
   "mmproj": "/home/user/aimodels/llms/inkling-2-mini-mmproj-BF16.gguf",

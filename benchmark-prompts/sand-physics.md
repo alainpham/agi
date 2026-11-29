@@ -21,6 +21,7 @@ You must implement a discrete 2D grid array state and update it using a strict f
 - Multi-Pass / Directional Processing: To prevent a single particle from "teleporting" from the top of the screen to the bottom in a single frame, you must iterate through the grid from the BOTTOM row up to the top row when processing movement rules.
 - Horizontal Shuffling: When processing diagonal or horizontal movement, randomize whether the engine checks left or right first. If you do not randomize this, the liquids and sand will unnaturally pile up or skew heavily toward one side of the screen.
 - Interaction: Implement smooth mouse dragging on the canvas so the user can "paint" streams of elements into the sandbox in real-time.
+- Use playwright-browser skill to test things, don't run playwright headless make it so I can see what is going on.
 
 ### Deliverable:
 Write the complete, production-ready code inside a single HTML file containing the full HTML, CSS, and JavaScript It must work immediately when saved as an .html file and opened in a browser.
