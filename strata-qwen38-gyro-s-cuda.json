@@ -1,0 +1,48 @@
+{
+ "exe": "component:strata-engine",
+ "args": [
+  "--pack", "/home/user/aimodels/Strata-data/packs/gyro-gyro-s",
+  "--native", "/home/user/aimodels/llms/Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
+  "--ple-gguf", "/home/user/aimodels/llms/Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
+  "--expert-profile", "Strata/terminal/data/expert-profile.bin",
+  "--mmap-experts",
+  "--expert-cache", "auto",
+  "--pool-workers", "12",
+  "--prefill", "auto",
+  "--spec", "4",
+  "--max-context", "65536",
+  "--kv", "k8v4",
+  "--kv-resident", "20480",
+  "--vram-reserve-mib", "384",
+  "--vision"
+ ],
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.05
+ },
+ "cwd": ".",
+ "tokenizer": "/home/user/aimodels/Strata-data/packs/gyro-gyro-s/tokenizer",
+ "model_name": "qwen3.8-flash-next-gyro-s",
+ "display_name": "Qwen3.8 Flash Next Gyro-S",
+ "log": "Strata/strata-qwen38-gyro-s-cuda.log",
+ "backend": "cuda",
+ "cuda": 13,
+ "host": "0.0.0.0",
+ "port": 9931,
+ "gpu": 0,
+ "gpus_asked": true,
+ "open_browser": false,
+ "parallel": 1,
+ "drafting": "off",
+ "fit_max_tokens": true,
+ "vision": {
+  "exe": "/home/user/agi/Strata/terminal/engine-feed/engine/0.1.69-linux-x86_64-cuda-cuda13/strata-vision",
+  "mmproj": "/home/user/aimodels/llms/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+  "model": "/home/user/aimodels/llms/Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
+  "gpu": false,
+  "max_tokens": 300,
+  "threads": 14
+ }
+}
