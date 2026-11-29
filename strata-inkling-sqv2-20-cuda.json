@@ -12,7 +12,7 @@
   "--vram-reserve-mib",
   "512",
   "--threads",
-  "9"
+  "14"
  ],
  "cwd": ".",
  "tokenizer": "/home/user/aimodels/Strata-data/packs/inkling-sqv2-20/tokenizer",

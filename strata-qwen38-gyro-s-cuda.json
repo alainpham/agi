@@ -7,7 +7,7 @@
   "--expert-profile", "Strata/terminal/data/expert-profile.bin",
   "--mmap-experts",
   "--expert-cache", "auto",
-  "--pool-workers", "12",
+  "--pool-workers", "14",
   "--prefill", "auto",
   "--spec", "4",
   "--max-context", "65536",

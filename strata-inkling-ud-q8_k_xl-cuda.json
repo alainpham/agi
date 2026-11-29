@@ -2,7 +2,7 @@
  "exe": "/home/user/agi/PolyStrata/engine-poly-cuda/strata-poly",
  "args": [
   "--model",
-  "/home/user/aimodels/llms/Mainline_Support/Inkling-2-Mini-UD-Q8_K_XL.gguf",
+ "/home/user/aimodels/llms/Inkling-2-Mini-UD-Q8_K_XL.gguf",
   "--max-context",
   "65536",
   "--expert-profile",
@@ -17,7 +17,7 @@
   "--tail-skip",
   "4",
   "--threads",
-  "9"
+  "14"
  ],
  "cwd": "/home/user/agi/PolyStrata",
  "tokenizer": "/home/user/aimodels/PolyStrata-data/packs/inkling-ud-q8_k_xl/tokenizer",
@@ -37,10 +37,10 @@
  "vision": {
   "exe": "/home/user/agi/PolyStrata/engine-poly-cuda/strata-vision",
   "mmproj": "/home/user/aimodels/llms/inkling-2-mini-mmproj-BF16.gguf",
-  "model": "/home/user/aimodels/llms/Mainline_Support/Inkling-2-Mini-UD-Q8_K_XL.gguf",
+  "model": "/home/user/aimodels/llms/Inkling-2-Mini-UD-Q8_K_XL.gguf",
   "gpu": false,
   "max_tokens": 256,
-  "threads": 9
+  "threads": 14
  },
  "backend": "cuda",
  "cuda": 13,

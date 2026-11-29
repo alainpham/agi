@@ -17,7 +17,7 @@
   "--tail-skip",
   "4",
   "--threads",
-  "9"
+  "14"
  ],
  "cwd": "/home/user/agi/PolyStrata",
  "tokenizer": "/home/user/aimodels/PolyStrata-data/packs/inkling-ud-q4_k_xl/tokenizer",
@@ -40,7 +40,7 @@
   "model": "/home/user/aimodels/llms/Inkling-2-Mini-UD-Q4_K_XL.gguf",
   "gpu": false,
   "max_tokens": 256,
-  "threads": 9
+  "threads": 14
  },
  "backend": "cuda",
  "cuda": 13,

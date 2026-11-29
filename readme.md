@@ -43,27 +43,6 @@ CUDA builds target the local GPU by default; set `CUDA_ARCH` to override this.
 Set `JOBS` to limit build parallelism, or `AUDIO_REPO` to use another repository.
 Model weights must be downloaded separately; see the [audio.cpp documentation](https://github.com/0xShug0/audio.cpp).
 
-## Chatterbox
-
-change in env var of docker-compose-rocm.yml
-
-```sh
-    environment:
-      - HSA_OVERRIDE_GFX_VERSION=11.0.0
-```
-
-```sh
-git clone https://github.com/devnen/Chatterbox-TTS-Server.git
-docker compose -f docker-compose-rocm.yml up -d --build
-docker compose -f docker-compose-rocm.yml up -d
-```
-
-## kokoro tts
-
-```sh
-docker run --name kokoro --device=/dev/kfd --device=/dev/dri -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-rocm:latest
-```
-
 ## stable diffusion cpp
 
 ```sh
