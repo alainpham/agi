@@ -11,7 +11,7 @@
   "--prefill", "auto",
   "--spec", "4",
   "--max-context", "65536",
-  "--kv", "k8v4",
+  "--kv", "q4_0",
   "--kv-resident", "20480",
   "--vram-reserve-mib", "384",
   "--vision"
