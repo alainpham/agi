@@ -6,7 +6,7 @@
   "--vision",
   "/home/user/aimodels/llms/Inkling-2-Mini-Vision-v2.strata",
   "--max-context",
-  "65536",
+  "81920",
   "--kv",
   "k8v4",
   "--vram-reserve-mib",
@@ -27,7 +27,7 @@
  "gpu": 0,
  "gpus_asked": true,
  "open_browser": false,
- "drafting": "dspark",
+ "drafting": "off",
  "fit_max_tokens": true,
  "reasoning_budget_tokens": 1024
 }

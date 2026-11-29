@@ -10,7 +10,7 @@
   "--pool-workers", "14",
   "--prefill", "auto",
   "--spec", "4",
-  "--max-context", "65536",
+  "--max-context", "81920",
   "--kv", "q4_0",
   "--kv-resident", "20480",
   "--vram-reserve-mib", "384",
