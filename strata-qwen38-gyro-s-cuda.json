@@ -36,6 +36,7 @@
  "open_browser": false,
  "parallel": 1,
  "drafting": "off",
+ "reasoning_budget_tokens": 1024,
  "fit_max_tokens": true,
  "vision": {
   "exe": "/home/user/agi/Strata/terminal/engine-feed/engine/0.1.69-linux-x86_64-cuda-cuda13/strata-vision",
