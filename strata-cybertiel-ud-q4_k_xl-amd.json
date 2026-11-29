@@ -8,7 +8,7 @@
   "--expert-profile",
   "/home/user/aimodels/PolyStrata-data/packs/cybertiel-ud-q4_k_xl/expert-profile.txt",
   "--vram-reserve-mib",
-  "512",
+  "448",
   "--threads",
   "9",
   "--kv-whole"
@@ -23,6 +23,7 @@
   "/home/user/agi/PolyStrata/.venv/lib64/python3.13/site-packages/_rocm_sdk_libraries_gfx110X_all/lib",
   "/home/user/agi/PolyStrata/.venv/lib/python3.13/site-packages/_rocm_sdk_libraries_gfx110X_all/lib"
  ],
+ "host": "0.0.0.0",
  "port": 9931,
  "gpu": 0,
  "gpus_asked": true,

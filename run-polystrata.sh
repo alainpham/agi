@@ -53,8 +53,5 @@ if [ ! -x "${INSTALL_DIR}/engine-poly-${backend}/strata-poly" ] || \
 fi
 echo "==> Using ${backend} config: ${config}"
 cd "${INSTALL_DIR}"
-set -- --engine strata --config "${config}" --port 9931
-if [ "${model}" = inkling ] && [ -n "${STRATA_API_KEY:-}" ]; then
-    set -- "$@" --host 0.0.0.0
-fi
-exec "${python}" "${SERVER_DIR}/serve/server.py" "$@"
+exec "${python}" "${SERVER_DIR}/serve/server.py" \
+    --engine strata --config "${config}" --host 0.0.0.0 --port 9931

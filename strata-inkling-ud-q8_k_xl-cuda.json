@@ -8,7 +8,7 @@
   "--expert-profile",
   "/home/user/aimodels/PolyStrata-data/packs/inkling-ud-q8_k_xl/expert-profile.txt",
   "--vram-reserve-mib",
-  "512",
+  "448",
   "--kv",
   "fp8",
   "--attn-requant",
@@ -28,6 +28,7 @@
   "/opt/cuda/bin",
   "/opt/cuda/lib64"
  ],
+ "host": "0.0.0.0",
  "port": 9931,
  "gpu": 0,
  "gpus_asked": true,

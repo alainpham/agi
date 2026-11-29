@@ -12,4 +12,4 @@ fi
 
 cd "${SCRIPT_DIR}"
 exec "${PYTHON}" "${TERMINAL_DIR}/serve/server.py" \
-    --engine strata --config "${SCRIPT_DIR}/strata-qwen38-gyro-s-cuda.json" --port 9931 "$@"
+    --engine strata --config "${SCRIPT_DIR}/strata-qwen38-gyro-s-cuda.json" --host 0.0.0.0 --port 9931 "$@"
