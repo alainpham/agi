@@ -43,7 +43,7 @@
   "mmproj": "/home/user/aimodels/llms/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
   "model": "/home/user/aimodels/llms/Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
   "gpu": false,
-  "max_tokens": 300,
+  "max_tokens": 2048,
   "threads": 14
  }
 }

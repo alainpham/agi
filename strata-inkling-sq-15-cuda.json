@@ -3,8 +3,6 @@
  "args": [
   "--native",
   "/home/user/aimodels/llms/Inkling-2-Mini-SQ-15.strata",
-  "--vision",
-  "/home/user/aimodels/llms/Inkling-2-Mini-Vision-v2.strata",
   "--max-context",
   "81920",
   "--kv",
