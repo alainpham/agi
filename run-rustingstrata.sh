@@ -42,6 +42,7 @@ default_option --mmproj "${mmproj}"
 default_option --gpu
 default_option --device 0
 default_option --ctx 81920
+default_option --max-tokens 32768
 default_option --kv q8
 default_option --vram-margin 448
 default_option --threads 14
