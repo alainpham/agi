@@ -37,9 +37,33 @@ if [ ! -r "${config}" ]; then
     echo "[ERROR] Config is missing or unreadable: ${config}" >&2
     exit 1
 fi
+command -v envsubst >/dev/null 2>&1 || {
+    echo "[ERROR] envsubst is required (install gettext)." >&2
+    exit 1
+}
+# Count physical cores once per launch, excluding SMT siblings.
+cpu_count="$(lscpu -b -p=SOCKET,CORE | awk -F, '!/^#/ { cores[$1 FS $2] = 1 } END { for (core in cores) count++; print count + 0 }')"
+threads=$((cpu_count - 1))
+[ "${threads}" -ge 1 ] || threads=1
+export POLYSTRATA_THREADS="${threads}"
+runtime_dir="$(mktemp -d "${TMPDIR:-/tmp}/polystrata.XXXXXX")"
+server_pid=''
+cleanup() {
+    if [ -n "${server_pid}" ]; then
+        kill -TERM "${server_pid}" 2>/dev/null || :
+        wait "${server_pid}" 2>/dev/null || :
+    fi
+    rm -rf -- "${runtime_dir}"
+}
+trap cleanup 0
+trap 'exit 130' INT
+trap 'exit 143' TERM
+runtime_config="${runtime_dir}/$(basename -- "${config}")"
+# Substitute only the calculated count, preserving other dollar expressions.
+envsubst '${POLYSTRATA_THREADS}' < "${config}" > "${runtime_config}"
 # Require both numbered shards; the engine discovers the second beside the first.
 if [ "${config}" = "${SCRIPT_DIR}/run-polystrata-iq3xxs.json" ]; then
-    "${python}" - "${config}" <<'PY'
+    "${python}" - "${runtime_config}" <<'PY'
 import json
 from pathlib import Path
 import sys
@@ -54,5 +78,10 @@ PY
 fi
 echo "==> Serving Qwen4 with ${config}"
 cd "${INSTALL_DIR}"
-exec "${python}" "${SERVER_DIR}/serve/server.py" \
-    --engine strata --config "${config}" --host 0.0.0.0 --port 9931 "$@"
+"${python}" "${SERVER_DIR}/serve/server.py" \
+    --engine strata --config "${runtime_config}" --host 0.0.0.0 --port 9931 "$@" &
+server_pid=$!
+status=0
+wait "${server_pid}" || status=$?
+server_pid=''
+exit "${status}"

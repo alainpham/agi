@@ -87,7 +87,13 @@ GSQ-RCO IQ3_XXS weights in both numbered shards, including
 directly beside the first; no symlinks are created.
 Both PolyStrata configs use CPU vision, keeping the vision reader loaded in RAM
 for the whole server session.
-The launcher reads the selected config directly; its binary paths point to
+Both JSON files are templates with `${POLYSTRATA_THREADS}` placeholders. On each
+launch, the launcher calculates the online physical core count minus one (minimum
+one), then uses `envsubst` (from gettext) to render a temporary config for the API
+server. Only this variable is substituted; the templates stay unchanged. The
+temporary config is removed when the server exits. Settings saved through the
+server's UI to that temporary config last only for the current run.
+The templates' binary paths point to
 `~/.local/bin`. Edit its backend settings when switching between CUDA and HIP.
 The default context is 80K tokens with `q8_0` KV storage. Set `MODEL_DIR` for
 the downloader to use another model storage directory, and update the config
@@ -130,7 +136,8 @@ IQ3_XXS model used by PolyStrata:
 
 The installer checks the release's SHA-256 digest when supplied and installs
 `~/.local/bin/rustingstrata`. The launcher uses its built-in API server and chat
-page at port 9931, GPU device 0, 80K context, q8 KV cache, 14 CPU threads,
+page at port 9931, GPU device 0, 80K context, q8 KV cache,
+the online physical core count minus one worker threads (minimum one; override with `--threads N`),
 one parallel slot and RustingStrata's built-in VRAM reserve. It tries CUDA first
 and falls back to Vulkan when CUDA is unavailable. Pass `--backend cuda` or
 `--backend vulkan` to force a backend.

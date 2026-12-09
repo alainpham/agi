@@ -16,7 +16,7 @@
   "--vram-reserve-mib",
   "448",
   "--threads",
-  "14"
+  "${POLYSTRATA_THREADS}"
  ],
  "cwd": "/home/user/.local/share/PolyStrata",
  "tokenizer": "/home/user/aimodels/PolyStrata-data/packs/qwen4-ud-q4_k_xl/tokenizer",
@@ -50,7 +50,7 @@
   "model": "/home/user/aimodels/llms/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
   "gpu": false,
   "max_tokens": 300,
-  "threads": 14,
+  "threads": ${POLYSTRATA_THREADS},
   "elastic": false
  }
 }

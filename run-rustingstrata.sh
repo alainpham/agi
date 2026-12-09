@@ -46,7 +46,11 @@ default_option --max-tokens 32768
 default_option --kv q8
 # Use the built-in VRAM reserve. An explicit --vram-margin also enforces
 # a floor on scratch allocations and can prevent generation after loading.
-default_option --threads 14
+# Count unique socket/core pairs among online CPUs, excluding SMT siblings.
+cpu_count="$(lscpu -b -p=SOCKET,CORE | awk -F, '!/^#/ { cores[$1 FS $2] = 1 } END { for (core in cores) count++; print count + 0 }')"
+threads=$((cpu_count - 1))
+(( threads >= 1 )) || threads=1
+default_option --threads "${threads}"
 default_option --parallel 1
 default_option --addr 0.0.0.0:9931
 default_option --allowed-hosts usbc
