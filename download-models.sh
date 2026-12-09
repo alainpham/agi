@@ -5,7 +5,7 @@ set -f
 # The starter scripts use this default path.
 model_dir=${MODEL_DIR:-/home/user/aimodels}
 
-# One group per starter. The four PolyStrata wrappers cover run-polystrata.sh.
+# One group per starter, including the PolyStrata wrappers for run-polystrata.sh.
 starters='audio|audiocpp.sh
 cybertiel|llama-cybertiel.sh
 fim|llama-fim.sh
@@ -18,7 +18,9 @@ sqv2-20|strata-inkling-sqv2-20.sh
 inkling-q4|strata-inkling-ud-q4_k_xl.sh
 inkling-q8|strata-inkling-ud-q8_k_xl.sh
 gyro|strata-qwen38-gyro-s.sh
-tiel|strata-tiel-ud-q4_k_xl.sh'
+tiel|strata-tiel-ud-q4_k_xl.sh
+qwen4|strata-qwen4-35b-a3b.sh
+poly-qwen4|run-polystrata.sh'
 
 # One row per local file. Shared files list all the groups that need them.
 # Groups | HF repo | revision | remote path | local path | bytes | SHA-256
@@ -49,6 +51,12 @@ sq-10 sq-15 sqv2-20|strata-engine/Inkling-2-Mini-Strata|0dfe4c3de774cc20a647d1d9
 sq-10 sq-15 sqv2-20|strata-engine/Inkling-2-Mini-Strata|75446fe76e7e5a3353415cf8ff3c97073ada130f|chat_template.jinja|Strata-data/packs/inkling-sqv2-20/chat_template.jinja|6868|53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc
 gyro|agentionai/Qwen3.8-Flash-Next-Gyro-GGUF|1ada08422e404aca51ab9df665f089f34c419c6b|Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf|llms/Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf|58487015808|c6ea1b08ca312f99095b27588ba35976b53f948268e7f91e7761926aa01d9c87
 gyro|ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF|ed59f92082b1e93c0e96d60a8b11aab089b52f09|mmproj-Qwen3.8-Flash-Next-BF16.gguf|llms/mmproj-Qwen3.8-Flash-Next-BF16.gguf|907543008|b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0
+qwen4|unsloth/Qwen4-35B-A3B-GGUF|85a51187d937d87d799be9a10fa30732ee31432c|MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf|llms/mtp-Qwen4-35B-A3B-Q8_0.gguf|2006805984|397b01d27efe1fc0f3f53bafb33f9d4f065cb1c22d7e4b5d042823e03b571f89
+qwen4|unsloth/Qwen4-35B-A3B-GGUF|85a51187d937d87d799be9a10fa30732ee31432c|UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf|llms/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf|23664328800|e726deb276e49404c7f4c9f9b095755f658504fc7a2debd81c23f50be45f7d76
+qwen4|unsloth/Qwen4-35B-A3B-GGUF|85a51187d937d87d799be9a10fa30732ee31432c|UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf|llms/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf|11520258240|419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
+qwen4 poly-qwen4|unsloth/Qwen4-35B-A3B-GGUF|742bc191ff171a5678cc369d5d82436612426e23|mmproj-BF16.gguf|llms/Qwen4-35B-A3B-mmproj-BF16.gguf|902822144|db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e
+poly-qwen4|unsloth/Qwen4-35B-A3B-GGUF|742bc191ff171a5678cc369d5d82436612426e23|UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf|llms/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf|24719106144|c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8
+poly-qwen4|unsloth/Qwen4-35B-A3B-GGUF|742bc191ff171a5678cc369d5d82436612426e23|UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf|llms/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf|11520258240|419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4
 image|leejet/Qwen-Image-2.1-GGUF|0bca76da6edd8a18211e9717454615c1bbaaf6ed|qwen_image_2.1-Q4_K.gguf|diffusion_models/qwen_image_2.1-Q4_K.gguf|4197494816|29f9c83c249ff0292fb2943fceddfa2319b446601866c82a4f8be062abea72c2
 turbo|unsloth/Qwen-Image-2.1-Turbo-GGUF|bd53e520a64472adaff780da0b2f2d7eb1605e30|qwen-image-2.1-turbo-Q4_K_M.gguf|diffusion_models/qwen-image-2.1-turbo-Q4_K_M.gguf|4199565120|8940e8b522af886e0c0f5afddf720e82dd223cb9a43580b5f61c4d740452ac20
 image turbo|kimhagon/Qwen-Image-2.1-Turbo-Quantized|8372c9d6ba88a52f12c1293ff2943a1fcc0b465b|vae/qwen_image_2.1_vae_bf16.safetensors|vae/qwen_image_2.1_vae_bf16.safetensors|675509688|bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9
@@ -58,10 +66,17 @@ image turbo|Qwen/Qwen3-VL-8B-Instruct-GGUF|f982a07559d4a2f6c8744d840bf6fccab30ee
 
 usage() {
     cat <<'HELP'
-Usage: ./download-models.sh [--list]
+Usage: ./download-models.sh [--list | --group NAME [--yes]]
 
 Choose starter numbers separated by spaces or commas, or enter "a" for all.
 --list shows download status under /home/user/aimodels.
+--group selects a named group (for example qwen4, gyro, sqv2-20).
+--yes skips the download confirmation when used with --group.
+poly-qwen4 downloads both UD-Q4_K_XL shards and Qwen4's vision projector
+for PolyStrata. MTP is embedded; no sidecar or trunk conversion is needed.
+Then run ./install-polystrata.sh and ./run-polystrata.sh.
+qwen4 downloads UD-Q4_K_M, a separate MTP sidecar and the shared projector
+for the original Strata launcher (./install-strata.sh qwen4).
 Inkling GGUFs use Mainline_Support. Existing copies of a different size
 are saved with a .before-mainline suffix after the new download is verified.
 Set MODEL_DIR to stage files elsewhere. The starters still use their configured paths.
@@ -72,22 +87,34 @@ For Gyro-S, prepare the local pack with Strata's terminal/setup.py:
 HELP
 }
 
+mode=interactive
+selection=
+assume_yes=0
 case "${1:-}" in
-    '') ;;
+    '') [ "$#" -eq 0 ] || { usage >&2; exit 2; } ;;
     --help|-h) usage; exit 0 ;;
-    --list) ;;
+    --list) mode=list; [ "$#" -eq 1 ] || { usage >&2; exit 2; } ;;
+    --group)
+        selection=${2:-}
+        if ! printf '%s\n' "$starters" | awk -F '|' -v group="$selection" '
+            $1 == group { found=1 } END { exit !found }'; then
+            printf 'Unknown group: %s\n' "$selection" >&2
+            usage >&2
+            exit 2
+        fi
+        mode=group
+        case "$#:${3:-}" in
+            2:) ;;
+            3:--yes) assume_yes=1 ;;
+            *) usage >&2; exit 2 ;;
+        esac
+        ;;
     *) usage >&2; exit 2 ;;
 esac
-if [ "$#" -gt 1 ]; then
-    usage >&2
-    exit 2
-fi
 
 present() {
     [ -f "$1" ] && [ -r "$1" ] && [ -s "$1" ] || return 1
-    case "$2" in
-        Mainline_Support/*) [ "$(stat -Lc %s -- "$1")" = "$3" ] ;;
-    esac
+    [ "$(stat -Lc %s -- "$1")" = "$3" ]
 }
 
 files_for() {
@@ -180,13 +207,13 @@ done <<EOF_STARTERS
 $starters
 EOF_STARTERS
 
-[ "${1:-}" != --list ] || exit 0
+[ "$mode" != list ] || exit 0
 if [ "$missing_groups" -eq 0 ]; then
     printf '\nAll model files are already downloaded.\n'
     exit 0
 fi
 
-while :; do
+while [ "$mode" = interactive ]; do
     printf '\nSelect starter numbers, a for all missing, or q to quit: '
     IFS= read -r choice || exit 0
     choice=$(printf '%s' "$choice" | tr ',' ' ')
@@ -231,12 +258,14 @@ printf '%s\n' "$pending" | awk -F '|' '
 case "$pending" in
     *Mainline_Support/*) printf '\nExisting Inkling files of a different size will be backed up.\n' ;;
 esac
-printf 'Download now? [y/N] '
-IFS= read -r answer || exit 0
-case "$answer" in
-    y|Y|yes|Yes|YES) ;;
-    *) exit 0 ;;
-esac
+if [ "$assume_yes" -ne 1 ]; then
+    printf 'Download now? [y/N] '
+    IFS= read -r answer || exit 0
+    case "$answer" in
+        y|Y|yes|Yes|YES) ;;
+        *) exit 0 ;;
+    esac
+fi
 
 for tool in curl flock sha256sum; do
     if ! command -v "$tool" >/dev/null 2>&1; then

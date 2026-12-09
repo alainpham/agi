@@ -36,6 +36,7 @@ p.add_argument("--save-samples", action="store_true", help="with --all-voices: s
 p.add_argument("--samples-dir", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples"))
 p.add_argument("--pause", type=float, default=0.7, help="seconds of silence between voices with --all-voices")
 p.add_argument("--host", default="http://127.0.0.1")
+p.add_argument("--port", type=int, help="server port (overrides the per-model default, 8881)")
 p.add_argument("--all", action="store_true", help="run the sample text or --file for en, fr and de")
 p.add_argument("--save", metavar="WAV")
 p.add_argument("--no-play", action="store_true")
@@ -49,7 +50,8 @@ if a.file is not None:
         p.error(f"{a.file} contains no text")
 
 def run(model, text, lang, play, save, voice=None):
-    port, dlang, dtext = MODELS[model]
+    port = a.port or MODELS[model][0]
+    dlang, dtext = MODELS[model][1:]
     body = {"model": model, "input": text or dtext, "response_format": "pcm", "stream_format": "audio"}
     voice = voice or a.voice or VOICES.get(model)  # Pocket needs a built-in voice id (embeddings/<id>.safetensors) per request
     if voice:

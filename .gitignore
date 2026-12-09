@@ -33,3 +33,6 @@ Thumbs.db
 .idea/
 .vscode/
 samples/
+recordings/
+# Strata source download staging
+.strata-source.*/

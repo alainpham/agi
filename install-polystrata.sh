@@ -1,157 +1,148 @@
 #!/usr/bin/env bash
-# Update/build PolyStrata and extract each model's tokenizer; use the configs beside this script.
+# Install or update the terminal and engines from the same latest release.
 set -euo pipefail
+source_dir="${HOME}/.local/share/PolyStrata"
+bin_dir="${HOME}/.local/bin"
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-INSTALL_DIR="${SCRIPT_DIR}/PolyStrata"
-MODEL="${1:-}"
-case "${MODEL}" in
-    ''|inkling|inkling-q8) ;;
-    *) echo "Usage: $0 [inkling|inkling-q8]" >&2; exit 1 ;;
+usage() {
+    echo "Usage: $0 [update] [cuda13|hip-igpu|hip-rdna1|hip-rdna2|hip-rdna3|hip-rdna4]"
+    echo "       $0 uninstall"
+    echo "Re-running installs the latest release's terminal and binaries together."
+}
+if [[ "${1:-}" == update || "${1:-}" == --update ]]; then
+    shift
+fi
+[[ "$#" -le 1 ]] || { usage >&2; exit 1; }
+case "${1:-}" in
+    uninstall|--uninstall)
+        # Model downloads and the user's run config are shared data, not installed files.
+        rm -rf -- "${source_dir}"
+        rm -f -- "${bin_dir}/strata-poly" "${bin_dir}/strata-vision" "${bin_dir}/BUILD.json"
+        echo "==> Removed PolyStrata, its Python environment and installed binaries."
+        echo "==> Downloaded models and run-polystrata-*.json configs were preserved."
+        exit 0
+        ;;
+    --help|-h) usage; exit 0 ;;
 esac
 
-if ! command -v git >/dev/null 2>&1; then
-    echo "[ERROR] Git is required to install PolyStrata." >&2
+variant="${1:-cuda13}"
+if [[ "$#" -eq 0 && -f "${source_dir}/.release-variant" ]]; then
+    variant="$(cat "${source_dir}/.release-variant")"
+fi
+# Keep the former Qwen4 install command working.
+[[ "${variant}" != qwen4 ]] || variant=cuda13
+case "${variant}" in
+    cuda13|hip-igpu|hip-rdna1|hip-rdna2|hip-rdna3|hip-rdna4) ;;
+    *) usage >&2; exit 1 ;;
+esac
+if [[ "$(uname -s)" != Linux || "$(uname -m)" != x86_64 ]]; then
+    echo "[ERROR] This installer requires Linux x86_64." >&2
     exit 1
 fi
+for dependency in curl python3 install; do
+    command -v "${dependency}" >/dev/null || { echo "[ERROR] ${dependency} is required." >&2; exit 1; }
+done
 
-if [[ -d "${INSTALL_DIR}/.git" ]]; then
-    echo "==> Updating PolyStrata at ${INSTALL_DIR}"
-    git -C "${INSTALL_DIR}" pull --ff-only
-else
-    echo "==> Cloning PolyStrata into ${INSTALL_DIR}"
-    git clone https://github.com/simplexai-labs/PolyStrata "${INSTALL_DIR}"
-fi
+work_dir="$(mktemp -d)"
+trap 'rm -rf -- "${work_dir}"' EXIT
 
-SETUP_DIR="${INSTALL_DIR}"
-if [[ -f "${INSTALL_DIR}/terminal/setup.py" ]]; then
-    SETUP_DIR="${INSTALL_DIR}/terminal"
-fi
-VENV_DIR="${SETUP_DIR}/.venv"
-if [[ ! -x "${VENV_DIR}/bin/python" && -x "${INSTALL_DIR}/.venv/bin/python" ]]; then
-    VENV_DIR="${INSTALL_DIR}/.venv"
-fi
-if [[ ! -x "${VENV_DIR}/bin/python" ]]; then
-    python3 -m venv "${VENV_DIR}"
-fi
-
-cd "${SETUP_DIR}"
-
-# Reuse setup's build routines without its model downloads or config generation.
-"${VENV_DIR}/bin/python" - "${SCRIPT_DIR}" "${INSTALL_DIR}" "${MODEL}" <<'PY'
+curl --fail --silent --show-error --location --retry 3 \
+    https://api.github.com/repos/simplexai-labs/PolyStrata/releases/latest \
+    --output "${work_dir}/release.json"
+python3 - "${work_dir}/release.json" "${variant}" > "${work_dir}/asset.txt" <<'PY'
 import json
-import os
+import sys
+
+release = json.load(open(sys.argv[1]))
+prefix = f"strata-poly-linux-x64-{sys.argv[2]}-"
+assets = [a for a in release['assets'] if a['name'].startswith(prefix) and a['name'].endswith('.tar.gz')]
+if len(assets) != 1:
+    raise SystemExit(f"[ERROR] Expected one {prefix}*.tar.gz in {release['tag_name']}; found {len(assets)}.")
+asset = assets[0]
+print(asset['browser_download_url'])
+print(asset.get('digest') or '')
+print(release['tag_name'])
+print(asset['name'])
+print(release['zipball_url'])
+PY
+mapfile -t asset < "${work_dir}/asset.txt"
+echo "==> Downloading ${asset[2]}: ${asset[3]}"
+curl --fail --show-error --location --retry 3 \
+    "${asset[0]}" --output "${work_dir}/engine.tar.gz"
+python3 - "${work_dir}" "${asset[1]}" <<'PY'
+import hashlib
+import json
 from pathlib import Path
 import shutil
 import sys
+import tarfile
 
-# This installer also targets the laptop's Radeon 740M (Phoenix/Hawk Point).
-# setup reads this opt-in at import time; an explicit value of 0 still disables it.
-os.environ.setdefault("STRATA_EXPERIMENTAL_GFX1103", "1")
-import setup
-
-gpu = setup.gpu_info(0)
-hip = gpu is None
-if hip:
-    amd = setup.amd_gpus()
-    usable = [card for card in amd if setup.amd_problem(card) is None]
-    if usable:
-        gpu = min(usable, key=setup.amd_rank)
-    else:
-        details = "; ".join(f"{card['name']}: {setup.amd_problem(card)}" for card in amd)
-        raise SystemExit("[ERROR] No supported AMD GPU detected. " +
-                         (details or "The amdgpu driver must expose the GPU through KFD topology."))
-print(f"==> Building for {gpu['name']} ({gpu['arch']}, {'HIP' if hip else 'CUDA'})")
-if hip and gpu["arch"] == "gfx1103":
-    print("==> Experimental Radeon 740M/760M/780M support; ROCm is reused or installed locally by setup.")
-
-backend = "amd" if hip else "cuda"
-install_dir = Path(sys.argv[2])
-configs = []
-requested_model = sys.argv[3]
-if requested_model in ("inkling", "inkling-q8") and hip:
-    raise SystemExit("[ERROR] This Inkling launcher requires CUDA.")
-model_names = (requested_model,) if requested_model else ("tiel", "cybertiel")
-for name in model_names:
-    stem = "inkling-ud-q8_k_xl" if name == "inkling-q8" else f"{name}-ud-q4_k_xl"
-    path = Path(sys.argv[1]) / f"strata-{stem}-{backend}.json"
-    cfg = json.loads(path.read_text())
-    model = install_dir / cfg["args"][cfg["args"].index("--model") + 1]
-    for required in (model, install_dir / cfg["vision"]["mmproj"]):
-        if not required.is_file():
-            raise SystemExit(f"[ERROR] Required local GGUF is missing: {required}")
-    configs.append((path, cfg, model))
-
-# Keep the two engines and their build stamps separate as well as the configs.
-# Reuse an existing installation from before the backend split when it matches.
-legacy_name = setup.ENGINE_POLY_DIR
-target = install_dir / f"engine-poly-{backend}"
-setup.ENGINE_POLY_DIR = str(target)
-if not target.exists():
-    for directory in dict.fromkeys((install_dir, setup.ROOT)):
-        legacy = directory / legacy_name
-        legacy_stamp = legacy / "BUILD.json"
-        if legacy_stamp.is_file():
-            legacy_meta = json.loads(legacy_stamp.read_text())
-            if (legacy_meta.get("backend") == "hip") == hip:
-                shutil.copytree(legacy, target)
-                break
-
-setup.pip_install(
-    setup.requirement_lines() if setup.REQUIREMENTS.exists() else setup.PY_PACKAGES,
-    "PolyStrata Python and build dependencies",
-)
-llama = setup.get_llama_cpp()
-if hip:
-    engine = setup.build_engine_poly_hip(gpu, llama)
-    stamp = engine / "BUILD.json"
-    meta = json.loads(stamp.read_text())
-    # strata-poly's HIP builder only builds text inference. Build the existing
-    # CPU image encoder separately to keep the supplied vision configs usable.
-    setup.build_vision_cpu(engine, stamp, meta, setup.get_llama_cpp(vision=True),
-                           setup.source_hash(setup.VISION_SOURCES))
+work = Path(sys.argv[1])
+archive = work / 'engine.tar.gz'
+digest = sys.argv[2]
+if digest:
+    if not digest.startswith('sha256:'):
+        raise SystemExit(f'[ERROR] Unsupported release digest: {digest}')
+    with archive.open('rb') as stream:
+        actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if actual != digest.removeprefix('sha256:'):
+        raise SystemExit('[ERROR] Archive SHA-256 mismatch.')
 else:
-    toolkit, _ = setup.cuda_choice([gpu["arch"]], poly=True)
-    engine = setup.build_engine_poly(gpu, True, llama, vision="cpu", toolkit=toolkit)
-meta = json.loads((engine / "BUILD.json").read_text())
-
-for path, cfg, model in configs:
-    tokenizer = install_dir / cfg["tokenizer"]
-    required = ("vocab.json", "merges.txt", "token_type.json", "tokenizer.json", "chat_template.jinja")
-    if not all((tokenizer / name).is_file() for name in required):
-        env = os.environ.copy()
-        if llama is not None and (llama / "gguf-py" / "gguf").is_dir():
-            env.setdefault("STRATA_GGUF_PY", str(llama / "gguf-py"))
-        setup.run(
-            [sys.executable, str(setup.ROOT / "tools" / "strata_tokenizer.py"),
-             "--gguf", str(model), "--out", str(tokenizer.parent)],
-            env=env,
-        )
-    # Each model learns and saves its own expert usage; no initial profile download is needed.
-    profile = install_dir / cfg["args"][cfg["args"].index("--expert-profile") + 1]
-    profile.parent.mkdir(parents=True, exist_ok=True)
-    cfg.update(exe=str(engine / setup.POLY_EXE), cwd=str(install_dir),
-               backend="hip" if hip else "cuda", lib_dirs=meta.get("lib_dirs") or meta.get("cuda_dirs", []),
-               gpu=gpu["index"], gpus_asked=True)
-    cfg.pop("hip_ordinal", None)
-    if hip:
-        cfg.pop("cuda", None)
-        # ROCm cannot return released KV allocations to its free pool reliably.
-        if "--kv-whole" not in cfg["args"]:
-            cfg["args"].append("--kv-whole")
-    else:
-        cfg["cuda"] = toolkit
-    cfg["vision"].update(exe=str(engine / setup.VEXE), gpu=False)
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(cfg, indent=1) + "\n")
-    temporary.replace(path)
-    print(f"==> {cfg['model_name']}: tokenizer {tokenizer}, expert profile {profile}")
+    print('==> Release provides no SHA-256 digest; skipping checksum verification.')
+# Extract only the expected regular files, never archive paths or links.
+with tarfile.open(archive, 'r:gz') as package:
+    for name in ('BUILD.json', 'strata-poly', 'strata-vision'):
+        entries = [m for m in package.getmembers() if m.name.removeprefix('./') == name]
+        if len(entries) != 1 or not entries[0].isfile():
+            raise SystemExit(f'[ERROR] Archive must contain one regular {name} file.')
+        with package.extractfile(entries[0]) as source, (work / name).open('wb') as target:
+            shutil.copyfileobj(source, target)
+json.loads((work / 'BUILD.json').read_text())
 PY
+echo "==> Downloading ${asset[2]} source ZIP"
+curl --fail --show-error --location --retry 3 \
+    "${asset[4]}" --output "${work_dir}/source.zip"
+python3 - "${work_dir}" "${source_dir}" <<'PY'
+from pathlib import Path, PurePosixPath
+import shutil
+import sys
+import zipfile
 
-if [[ "${MODEL}" == inkling-q8 ]]; then
-    echo "==> Build complete. Start ./strata-inkling-ud-q8_k_xl.sh beside this installer."
-elif [[ "${MODEL}" == inkling ]]; then
-    echo "==> Build complete. Start ./strata-inkling-ud-q4_k_xl.sh beside this installer."
-else
-    echo "==> Build complete. Start ./strata-tiel-ud-q4_k_xl.sh or ./strata-cybertiel-ud-q4_k_xl.sh beside this installer."
+work = Path(sys.argv[1])
+destination = Path(sys.argv[2])
+staging = work / 'source'
+with zipfile.ZipFile(work / 'source.zip') as archive:
+    for member in archive.infolist():
+        path = PurePosixPath(member.filename)
+        if path.is_absolute() or '..' in path.parts:
+            raise SystemExit(f'[ERROR] Invalid ZIP path: {member.filename}')
+        if (member.external_attr >> 16) & 0o170000 == 0o120000:
+            raise SystemExit(f'[ERROR] Unexpected ZIP symlink: {member.filename}')
+    archive.extractall(staging)
+roots = list(staging.iterdir())
+if len(roots) != 1 or not (roots[0] / 'terminal/serve/server.py').is_file():
+    raise SystemExit('[ERROR] Source ZIP does not contain terminal/serve/server.py.')
+if not (roots[0] / 'terminal/requirements.txt').is_file():
+    raise SystemExit('[ERROR] Source ZIP does not contain terminal/requirements.txt.')
+# Keep an existing virtual environment and local data when updating the source.
+shutil.copytree(roots[0], destination, dirs_exist_ok=True)
+print(f'==> Extracted Python server into {destination}/terminal')
+PY
+venv_dir="${source_dir}/terminal/.venv"
+if [[ ! -x "${venv_dir}/bin/python" ]]; then
+    python3 -m venv "${venv_dir}"
 fi
+"${venv_dir}/bin/python" -m pip install --upgrade --requirement "${source_dir}/terminal/requirements.txt"
+mkdir -p -- "${bin_dir}"
+# Replace each binary by rename so an existing running engine can finish using
+# its old executable while the next launch uses the new one.
+for engine in strata-poly strata-vision; do
+    temporary_binary="$(mktemp "${bin_dir}/.${engine}.XXXXXX")"
+    install -m 755 "${work_dir}/${engine}" "${temporary_binary}"
+    mv -f -- "${temporary_binary}" "${bin_dir}/${engine}"
+done
+install -m 644 "${work_dir}/BUILD.json" "${bin_dir}/BUILD.json"
+printf '%s\n' "${variant}" > "${source_dir}/.release-variant"
+echo "==> Installed ${asset[2]} into ${bin_dir}"
+echo "==> Python API server ready in ${source_dir}/terminal"
+echo "==> Start ./run-polystrata.sh from this folder."

@@ -2,6 +2,25 @@
 
 ## llama.cpp
 
+Run `llama serve` using the `llama` binary on your `PATH` with the local Qwen4 model:
+
+```sh
+./run-llama.sh
+./run-llama.sh --port 9932
+LLAMA_PRESETS=/path/to/models.ini ./run-llama.sh
+```
+
+Edit `run-llama.ini` for model paths and inference settings. Qwen4 UD-Q4_K_XL
+loads at startup with its vision projector. The API listens on
+`http://127.0.0.1:9931/v1`; clients select `qwen4-35b-a3b` as the model.
+Command-line options override the presets. The binary must support Qwen4 and
+the `--models-preset` INI format.
+
+Cyber-Tiel is also available as `Cyber-Tiel-Coder-35B-A3B-MTP` in the same INI,
+with the old launcher's CUDA settings, 64K context and MTP drafting. It loads
+when selected by a client; Qwen4 remains the startup model. The old
+`llama-cybertiel.sh` is archived in `backup/`.
+
 ```sh
 git clone https://github.com/ggml-org/llama.cpp.git
 cd llama.cpp
@@ -16,6 +35,82 @@ cmake --build build --config Release
     --ctx-size 128000
 ```
 
+
+## PolyStrata: Qwen4
+
+Download Unsloth's **UD-Q4_K_XL**, install the latest PolyStrata binaries and start:
+
+```sh
+./download-models.sh --group poly-qwen4
+./install-polystrata.sh
+./run-polystrata.sh
+# Optional server options:
+./run-polystrata.sh --port 9932
+# Use the local GSQ-RCO IQ3_XXS model instead:
+./run-polystrata.sh iq3xxs
+```
+
+The API listens on `http://127.0.0.1:9931/v1`. The downloader fetches both GGUF
+shards (the second contains the PLE/Engram table) and Qwen4's own BF16 vision
+projector, about **34.6 GiB** total. Files use pinned revisions and SHA-256 checks.
+PolyStrata reads the shards directly and uses embedded MTP; no trunk conversion,
+pack conversion or standalone MTP download is needed.
+
+The installer downloads the latest GitHub release's Linux x64 CUDA 13 tar.gz,
+verifies its SHA-256 digest when supplied, and installs `strata-poly`,
+`strata-vision` and `BUILD.json` into `~/.local/bin`. For AMD, select an archive
+explicitly, for example `./install-polystrata.sh hip-igpu` or
+`./install-polystrata.sh hip-rdna3`. Installing another variant replaces the
+previous binaries. The former build installer is in `backup/install-polystrata-build.sh`.
+
+Update both the terminal folder and engine binaries to the latest published release:
+
+```sh
+./install-polystrata.sh update
+# Or explicitly choose a backend:
+./install-polystrata.sh update hip-rdna3
+```
+
+Updates reuse the last variant installed by this script (CUDA 13 on the first run),
+preserve the existing virtual environment and local data, and upgrade Python dependencies.
+Restart the server after updating to use the new terminal and engines.
+
+The installer also downloads the same release's source ZIP into `~/.local/share/PolyStrata`,
+creates `~/.local/share/PolyStrata/terminal/.venv`, and installs its Python runtime requirements.
+The launcher uses `~/.local/share/PolyStrata/terminal/serve/server.py` with the binaries in
+`~/.local/bin`. Local models and the extracted tokenizer must already exist.
+The default is `iq3xxs`; select `q4kxl` to use `run-polystrata-q4kxl.json`.
+The `iq3xxs` option selects `run-polystrata-iq3xxs.json`, using the local
+GSQ-RCO IQ3_XXS weights, `Qwen4-35B-A3B-ngram-Q8_0.gguf` and
+`Qwen4-35B-A3B-BF16-GSQ-RCO.gguf` vision projector. On first launch it creates
+the numbered second-shard symlink beside the model, pointing to the ngram file.
+Both PolyStrata configs use CPU vision, keeping the vision reader loaded in RAM
+for the whole server session.
+The launcher reads the selected config directly; its binary paths point to
+`~/.local/bin`. Edit its backend settings when switching between CUDA and HIP.
+The default context is 80K tokens with `q8_0` KV storage. Set `MODEL_DIR` for
+the downloader to use another model storage directory, and update the config
+paths to match.
+
+Uninstall PolyStrata, its Python environment, logs and installed binaries with:
+
+```sh
+./install-polystrata.sh uninstall
+```
+
+Downloaded models, their tokenizer and expert profile, and `run-polystrata-q4kxl.json`
+are preserved. Other programs in `~/.local/bin` are preserved as well.
+
+Upstream details: [PolyStrata's Qwen4 guide](https://github.com/simplexai-labs/PolyStrata/blob/main/docs/models/qwen4.md).
+
+The other Strata and PolyStrata launchers, installers and model configs are
+archived in `backup/`. Restore archived files beside this README before using
+them; they resolve companion scripts relative to their own directory.
+
+The active PolyStrata Qwen4 files are `install-polystrata.sh`,
+`run-polystrata.sh` and `run-polystrata-q4kxl.json`. The shared
+`download-models.sh` remains available for model downloads. Use its
+`poly-qwen4` group for this installation.
 
 ## audio.cpp
 

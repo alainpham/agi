@@ -1,0 +1,32 @@
+{
+ "exe": "/home/user/.local/bin/strata-poly",
+ "args": [
+  "--model",
+  "/home/user/aimodels/llms/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+  "--max-context",
+  "81920",
+  "--expert-profile",
+  "/home/user/aimodels/PolyStrata-data/packs/qwen4-ud-q4_k_xl/expert-profile.txt",
+  "--kv",
+  "q8_0",
+  "--vram-reserve-mib",
+  "448",
+  "--threads",
+  "14",
+  "--kv-whole"
+ ],
+ "cwd": "/home/user/agi/PolyStrata",
+ "tokenizer": "/home/user/aimodels/PolyStrata-data/packs/qwen4-ud-q4_k_xl/tokenizer",
+ "arch": "qwen4exp",
+ "model_name": "qwen4-35b-a3b-ud-q4_k_xl",
+ "display_name": "Qwen4 35B-A3B UD-Q4_K_XL (PolyStrata)",
+ "log": "/home/user/agi/PolyStrata/strata-qwen4-ud-q4_k_xl-amd.log",
+ "backend": "hip",
+ "host": "127.0.0.1",
+ "port": 9931,
+ "gpu": 0,
+ "gpus_asked": true,
+ "open_browser": false,
+ "reasoning_budget_tokens": 2048,
+ "fit_max_tokens": true
+}
