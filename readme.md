@@ -130,12 +130,15 @@ IQ3_XXS model used by PolyStrata:
 
 The installer checks the release's SHA-256 digest when supplied and installs
 `~/.local/bin/rustingstrata`. The launcher uses its built-in API server and chat
-page at port 9931, GPU device 0, 32,768-token context, q8 KV cache, 14 CPU threads and
-two parallel slots. It tries CUDA first and falls back to Vulkan when CUDA is
-unavailable. Pass `--backend cuda` or `--backend vulkan` to force a backend.
+page at port 9931, GPU device 0, 80K context, q8 KV cache, 14 CPU threads,
+one parallel slot and RustingStrata's built-in VRAM reserve. It tries CUDA first
+and falls back to Vulkan when CUDA is unavailable. Pass `--backend cuda` or
+`--backend vulkan` to force a backend.
 Stop PolyStrata first or choose another address.
 The server reply limit is 32,768 tokens, subject to the space left in the context
 after the prompt. A client or chat page can request a smaller reply limit.
+The first CUDA startup compiles and caches kernels; on the RTX 3060 Laptop
+with NVRTC 13.5 this took about six minutes despite the log's 15-second estimate.
 It reads both numbered `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS` shards directly,
 including `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf`, under
 `~/aimodels/llms` (override with `MODEL_DIR`). No symlinks are created.

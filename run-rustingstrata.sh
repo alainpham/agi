@@ -44,9 +44,10 @@ default_option --device 0
 default_option --ctx 81920
 default_option --max-tokens 32768
 default_option --kv q8
-default_option --vram-margin 448
+# Use the built-in VRAM reserve. An explicit --vram-margin also enforces
+# a floor on scratch allocations and can prevent generation after loading.
 default_option --threads 14
-default_option --parallel 2
+default_option --parallel 1
 default_option --addr 0.0.0.0:9931
 default_option --allowed-hosts usbc
 default_option --alias qwen4-35b-a3b-gsq-rco-iq3_xxs
