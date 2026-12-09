@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Serve the same local Qwen4 GSQ-RCO IQ3_XXS model as run-polystrata.sh.
+set -euo pipefail
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+binary="${HOME}/.local/bin/rustingstrata"
+model_dir="${MODEL_DIR:-${HOME}/aimodels/llms}"
+model="${model_dir}/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+second_shard="${model_dir}/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf"
+mmproj="${model_dir}/Qwen4-35B-A3B-BF16-GSQ-RCO.gguf"
+
+if [[ ! -x "${binary}" ]]; then
+    echo "[ERROR] Run ${SCRIPT_DIR}/install-rustingstrata.sh first." >&2
+    exit 1
+fi
+for arg in "$@"; do
+    case "${arg}" in
+        --help|-h) exec "${binary}" serve --help ;;
+    esac
+done
+for path in "${model}" "${second_shard}" "${mmproj}"; do
+    if [[ ! -f "${path}" || ! -r "${path}" ]]; then
+        echo "[ERROR] Required local GGUF is missing or unreadable: ${path}" >&2
+        exit 1
+    fi
+done
+
+# Add defaults only when the caller has not supplied that option. This also
+# accepts --option=value, without passing duplicate options to the Rust CLI.
+options=("$@")
+default_option() {
+    local key="$1" arg
+    for arg in "${options[@]}"; do
+        [[ "${arg}" != "${key}" && "${arg}" != "${key}="* ]] || return 0
+    done
+    options+=("$@")
+}
+default_option --model "${model}"
+# RustingStrata discovers the numbered second shard beside the first one.
+default_option --mmproj "${mmproj}"
+# With --gpu and no forced backend, the engine tries CUDA then Vulkan.
+# Callers may still force a backend with --backend cuda|vulkan|hip.
+default_option --gpu
+default_option --device 0
+default_option --ctx 81920
+default_option --kv q8
+default_option --vram-margin 448
+default_option --threads 14
+default_option --parallel 2
+default_option --addr 0.0.0.0:9931
+default_option --allowed-hosts usbc
+default_option --alias qwen4-35b-a3b-gsq-rco-iq3_xxs
+default_option --thinking-budget 2048
+default_option --temp 1.0
+default_option --top-p 0.95
+default_option --top-k 20
+echo "==> Serving Qwen4 GSQ-RCO IQ3_XXS with RustingStrata"
+exec "${binary}" serve "${options[@]}"

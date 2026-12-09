@@ -81,9 +81,10 @@ The launcher uses `~/.local/share/PolyStrata/terminal/serve/server.py` with the 
 `~/.local/bin`. Local models and the extracted tokenizer must already exist.
 The default is `iq3xxs`; select `q4kxl` to use `run-polystrata-q4kxl.json`.
 The `iq3xxs` option selects `run-polystrata-iq3xxs.json`, using the local
-GSQ-RCO IQ3_XXS weights, `Qwen4-35B-A3B-ngram-Q8_0.gguf` and
-`Qwen4-35B-A3B-BF16-GSQ-RCO.gguf` vision projector. On first launch it creates
-the numbered second-shard symlink beside the model, pointing to the ngram file.
+GSQ-RCO IQ3_XXS weights in both numbered shards, including
+`Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf`, and the
+`Qwen4-35B-A3B-BF16-GSQ-RCO.gguf` vision projector. The second shard is read
+directly beside the first; no symlinks are created.
 Both PolyStrata configs use CPU vision, keeping the vision reader loaded in RAM
 for the whole server session.
 The launcher reads the selected config directly; its binary paths point to
@@ -111,6 +112,36 @@ The active PolyStrata Qwen4 files are `install-polystrata.sh`,
 `run-polystrata.sh` and `run-polystrata-q4kxl.json`. The shared
 `download-models.sh` remains available for model downloads. Use its
 `poly-qwen4` group for this installation.
+
+## RustingStrata: Qwen4 IQ3_XXS
+
+Install the latest Linux x86_64 release and serve the same local GSQ-RCO
+IQ3_XXS model used by PolyStrata:
+
+```sh
+./install-rustingstrata.sh
+./run-rustingstrata.sh
+# Update or remove the binary (models and user data are preserved):
+./install-rustingstrata.sh update
+./install-rustingstrata.sh uninstall
+# Override native server options:
+./run-rustingstrata.sh --addr 0.0.0.0:9932 --ctx 32768
+```
+
+The installer checks the release's SHA-256 digest when supplied and installs
+`~/.local/bin/rustingstrata`. The launcher uses its built-in API server and chat
+page at port 9931, GPU device 0, 80K context, q8 KV cache, 14 CPU threads and
+two parallel slots. It tries CUDA first and falls back to Vulkan when CUDA is
+unavailable. Pass `--backend cuda` or `--backend vulkan` to force a backend.
+Stop PolyStrata first or choose another address.
+It reads both numbered `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS` shards directly,
+including `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf`, under
+`~/aimodels/llms` (override with `MODEL_DIR`). No symlinks are created.
+The vision projector is passed with `--mmproj`. No Python environment or
+extracted tokenizer is needed.
+Vision execution follows RustingStrata's own backend behavior.
+
+Upstream: [RustingStrata releases](https://github.com/RustingStudio/RustingStrata/releases).
 
 ## audio.cpp
 
