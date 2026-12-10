@@ -6,7 +6,7 @@ binary="${HOME}/.local/bin/rustingstrata"
 model_dir="${MODEL_DIR:-${HOME}/aimodels/llms}"
 model="${model_dir}/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
 second_shard="${model_dir}/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf"
-mmproj="${model_dir}/Qwen4-35B-A3B-BF16-GSQ-RCO.gguf"
+mmproj="${model_dir}/Qwen4-35B-A3B-mmproj-BF16-GSQ-RCO.gguf"
 
 if [[ ! -x "${binary}" ]]; then
     echo "[ERROR] Run ${SCRIPT_DIR}/install-rustingstrata.sh first." >&2

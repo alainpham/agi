@@ -83,7 +83,7 @@ The default is `iq3xxs`; select `q4kxl` to use `run-polystrata-q4kxl.json`.
 The `iq3xxs` option selects `run-polystrata-iq3xxs.json`, using the local
 GSQ-RCO IQ3_XXS weights in both numbered shards, including
 `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf`, and the
-`Qwen4-35B-A3B-BF16-GSQ-RCO.gguf` vision projector. The second shard is read
+`Qwen4-35B-A3B-mmproj-BF16-GSQ-RCO.gguf` vision projector. The second shard is read
 directly beside the first; no symlinks are created.
 Both PolyStrata configs use CPU vision, keeping the vision reader loaded in RAM
 for the whole server session.
