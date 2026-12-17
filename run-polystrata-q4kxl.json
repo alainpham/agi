@@ -19,7 +19,7 @@
   "${POLYSTRATA_THREADS}"
  ],
  "cwd": "/home/user/.local/share/PolyStrata",
- "tokenizer": "/home/user/aimodels/PolyStrata-data/packs/qwen4-ud-q4_k_xl/tokenizer",
+ "tokenizer": "/home/user/aimodels/PolyStrata-data/packs/qwen4-q4kxl/tokenizer",
  "arch": "qwen4exp",
  "model_name": "qwen4-35b-a3b-ud-q4_k_xl",
  "display_name": "Qwen4 35B-A3B UD-Q4_K_XL (PolyStrata)",

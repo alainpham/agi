@@ -4,8 +4,8 @@ set -eu
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 INSTALL_DIR="${HOME}/.local/share/PolyStrata"
 
-config="${SCRIPT_DIR}/run-polystrata-iq3xxs.json"
-# Qwen4 GSQ-RCO IQ3_XXS is the default.
+config="${SCRIPT_DIR}/run-polystrata-swift-iq3xxs.json"
+# Swift Qwen4 GSQ-RCO IQ3_XXS is the default.
 case "${1:-}" in
     q4kxl|qwen4)
         config="${SCRIPT_DIR}/run-polystrata-q4kxl.json"
@@ -15,8 +15,12 @@ case "${1:-}" in
         config="${SCRIPT_DIR}/run-polystrata-iq3xxs.json"
         shift
         ;;
+    swift|swift-iq3xxs|--swift-iq3xxs)
+        config="${SCRIPT_DIR}/run-polystrata-swift-iq3xxs.json"
+        shift
+        ;;
     ''|--*) ;;
-    *) echo "Usage: $0 [q4kxl|iq3xxs] [server options]" >&2; exit 1 ;;
+    *) echo "Usage: $0 [q4kxl|iq3xxs|swift-iq3xxs] [server options]" >&2; exit 1 ;;
 esac
 
 SERVER_DIR="${INSTALL_DIR}/terminal"
@@ -62,7 +66,8 @@ runtime_config="${runtime_dir}/$(basename -- "${config}")"
 # Substitute only the calculated count, preserving other dollar expressions.
 envsubst '${POLYSTRATA_THREADS}' < "${config}" > "${runtime_config}"
 # Require both numbered shards; the engine discovers the second beside the first.
-if [ "${config}" = "${SCRIPT_DIR}/run-polystrata-iq3xxs.json" ]; then
+if [ "${config}" = "${SCRIPT_DIR}/run-polystrata-iq3xxs.json" ] ||
+   [ "${config}" = "${SCRIPT_DIR}/run-polystrata-swift-iq3xxs.json" ]; then
     "${python}" - "${runtime_config}" <<'PY'
 import json
 from pathlib import Path
