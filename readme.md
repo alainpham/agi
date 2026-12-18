@@ -2,6 +2,23 @@
 
 ## llama.cpp
 
+Install or update the latest official GitHub release binaries into `~/.local/bin`:
+
+```sh
+./install-llama-cpp.sh
+./install-llama-cpp.sh update
+# Optional explicit backend:
+./install-llama-cpp.sh vulkan
+./install-llama-cpp.sh cuda13
+```
+
+The installer supports Linux x64 and arm64, includes prerelease binary builds,
+and verifies SHA-256 digests when provided. It selects CUDA 12 for NVIDIA x64,
+CUDA 13 for NVIDIA arm64, or Vulkan otherwise. Use `cpu`, `vulkan`, `cuda12`, or
+`cuda13` to choose explicitly. CUDA installs include the matching runtime libraries.
+Executables and shared libraries are installed together in `~/.local/bin`;
+ensure that directory is on your `PATH`. No source checkout or compilation is needed.
+
 Run `llama serve` using the `llama` binary on your `PATH` with the local Qwen4 model:
 
 ```sh
@@ -22,12 +39,7 @@ when selected by a client; Qwen4 remains the startup model. The old
 `llama-cybertiel.sh` is archived in `backup/`.
 
 ```sh
-git clone https://github.com/ggml-org/llama.cpp.git
-cd llama.cpp
-cmake -B build -DGGML_VULKAN=ON
-cmake --build build --config Release
-
-./llama-server -hf bartowski/Qwen_Qwen3.6-35B-A3B-GGUF:Q4_K_M \
+llama-server -hf bartowski/Qwen_Qwen3.6-35B-A3B-GGUF:Q4_K_M \
     -ngl 999 \
     --n-cpu-moe 36 \
     --no-mmap \
