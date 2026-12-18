@@ -10,8 +10,16 @@ mmproj="${model_dir}/Qwen4-35B-A3B-mmproj-BF16-GSQ-RCO.gguf"
 model_alias="qwen4-35b-a3b-gsq-rco-iq3_xxs"
 model_label="Qwen4 GSQ-RCO IQ3_XXS"
 options=()
+use_gpu=true
+vulkan_serial=false
 for arg in "$@"; do
     case "${arg}" in
+        --cpu)
+            use_gpu=false
+            ;;
+        --vulkan-serial)
+            vulkan_serial=true
+            ;;
         --swift)
             model="${model_dir}/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
             second_shard="${model_dir}/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf"
@@ -40,6 +48,8 @@ for arg in "$@"; do
             echo "Default model: Qwen4 GSQ-RCO IQ3_XXS."
             echo "Launcher option: --swift selects the Swift Qwen4 GSQ-RCO IQ3_XXS model."
             echo "Launcher option: --cloudroom selects the Cloudroom 4bit model and BF16 vision projector."
+            echo "Launcher option: --cpu uses accelerated CPU inference when the GPU backend fails."
+            echo "Launcher option: --vulkan-serial skips warm-up and batched prefill for older Intel GPUs."
             exec "${binary}" serve --help
             ;;
     esac
@@ -69,7 +79,31 @@ default_option --model "${model}"
 default_option --mmproj "${mmproj}"
 # With --gpu and no forced backend, the engine tries CUDA then Vulkan.
 # Callers may still force a backend with --backend cuda|vulkan|hip.
-default_option --gpu
+if ${use_gpu}; then
+    default_option --gpu
+else
+    for arg in "${options[@]}"; do
+        case "${arg}" in
+            --gpu|--backend|--backend=*)
+                echo "[ERROR] --cpu cannot be combined with --gpu or --backend." >&2
+                exit 1
+                ;;
+        esac
+    done
+    default_option --fast-cpu
+fi
+if ${vulkan_serial}; then
+    if ! ${use_gpu}; then
+        echo "[ERROR] --vulkan-serial cannot be combined with --cpu." >&2
+        exit 1
+    fi
+    # HD 530 resets in batched prefill, including the 512-token warm-up.
+    # Command graphs and q8 KV work in the token-by-token path.
+    export STRATA_WARMUP=0
+    default_option --backend vulkan
+    default_option --chunk 0
+    default_option --ctx 32768
+fi
 default_option --device 0
 default_option --ctx 131072
 default_option --max-tokens 32768

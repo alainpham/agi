@@ -138,11 +138,23 @@ IQ3_XXS model used by PolyStrata:
 
 The installer checks the release's SHA-256 digest when supplied and installs
 `~/.local/bin/rustingstrata`. The launcher uses its built-in API server and chat
-page at port 9931, GPU device 0, 80K context, q8 KV cache,
+page at port 9931, GPU device 0, 128K context, q8 KV cache,
 the online physical core count minus one worker threads (minimum one; override with `--threads N`),
 one parallel slot and RustingStrata's built-in VRAM reserve. It tries CUDA first
 and falls back to Vulkan when CUDA is unavailable. Pass `--backend cuda` or
 `--backend vulkan` to force a backend.
+If Vulkan reports `The logical device has been lost` during warm-up or the
+first prompt, restart with `./run-rustingstrata.sh --cpu` for CPU inference.
+On the Intel HD Graphics 530, batched prefill resets the GPU even with
+`--ctx 32768 --chunk 128`, f16 KV and command graphs disabled. To keep using
+Vulkan, `./run-rustingstrata.sh --vulkan-serial` selects Vulkan, 32K context
+and `--chunk 0`, and sets `STRATA_WARMUP=0` to skip the 512-token warm-up.
+A 52-token prompt completed with these settings, normal command graphs and
+q8 KV. This is a compatibility workaround, not a speed improvement: observed
+Vulkan decode was around 1–1.6 tok/s versus about 5 tok/s with `--cpu` on the
+i5-6500. Vision and long conversations have not been verified in this mode.
+Explicit native options override the mode's defaults; increasing `--chunk`
+re-enables the failing batched path.
 Stop PolyStrata first or choose another address.
 The server reply limit is 32,768 tokens, subject to the space left in the context
 after the prompt. A client or chat page can request a smaller reply limit.
