@@ -11,14 +11,10 @@ model_alias="qwen4-35b-a3b-gsq-rco-iq3_xxs"
 model_label="Qwen4 GSQ-RCO IQ3_XXS"
 options=()
 use_gpu=true
-vulkan_serial=false
 for arg in "$@"; do
     case "${arg}" in
         --cpu)
             use_gpu=false
-            ;;
-        --vulkan-serial)
-            vulkan_serial=true
             ;;
         --swift)
             model="${model_dir}/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
@@ -49,7 +45,6 @@ for arg in "$@"; do
             echo "Launcher option: --swift selects the Swift Qwen4 GSQ-RCO IQ3_XXS model."
             echo "Launcher option: --cloudroom selects the Cloudroom 4bit model and BF16 vision projector."
             echo "Launcher option: --cpu uses accelerated CPU inference when the GPU backend fails."
-            echo "Launcher option: --vulkan-serial skips warm-up and batched prefill for older Intel GPUs."
             exec "${binary}" serve --help
             ;;
     esac
@@ -91,18 +86,6 @@ else
         esac
     done
     default_option --fast-cpu
-fi
-if ${vulkan_serial}; then
-    if ! ${use_gpu}; then
-        echo "[ERROR] --vulkan-serial cannot be combined with --cpu." >&2
-        exit 1
-    fi
-    # HD 530 resets in batched prefill, including the 512-token warm-up.
-    # Command graphs and q8 KV work in the token-by-token path.
-    export STRATA_WARMUP=0
-    default_option --backend vulkan
-    default_option --chunk 0
-    default_option --ctx 32768
 fi
 default_option --device 0
 default_option --ctx 131072
