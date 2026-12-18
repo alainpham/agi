@@ -127,6 +127,8 @@ IQ3_XXS model used by PolyStrata:
 ```sh
 ./install-rustingstrata.sh
 ./run-rustingstrata.sh
+# Serve Cloudroom 4bit with its BF16 vision projector:
+./run-rustingstrata.sh --cloudroom
 # Update or remove the binary (models and user data are preserved):
 ./install-rustingstrata.sh update
 ./install-rustingstrata.sh uninstall
@@ -152,6 +154,12 @@ including `Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf`, under
 The vision projector is passed with `--mmproj`. No Python environment or
 extracted tokenizer is needed.
 Vision execution follows RustingStrata's own backend behavior.
+
+`--cloudroom` selects `Qwen4-35B-A3B-Cloudroom-4bit.gguf` and
+`Qwen4-35B-A3B-Cloudroom-mmproj-BF16.gguf` in `~/aimodels/llms`
+(or `MODEL_DIR`), with the server alias `qwen4-35b-a3b-cloudroom-4bit`.
+It requires no second shard. Native options can still be overridden, for example
+`./run-rustingstrata.sh --cloudroom --ctx 32768 --addr 0.0.0.0:9932`.
 
 Upstream: [RustingStrata releases](https://github.com/RustingStudio/RustingStrata/releases).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Serve the same local Qwen4 GSQ-RCO IQ3_XXS model as run-polystrata.sh.
+# Serve local Qwen4 by default, or select --swift or --cloudroom.
 set -euo pipefail
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 binary="${HOME}/.local/bin/rustingstrata"
@@ -7,6 +7,28 @@ model_dir="${MODEL_DIR:-${HOME}/aimodels/llms}"
 model="${model_dir}/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
 second_shard="${model_dir}/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf"
 mmproj="${model_dir}/Qwen4-35B-A3B-mmproj-BF16-GSQ-RCO.gguf"
+model_alias="qwen4-35b-a3b-gsq-rco-iq3_xxs"
+model_label="Qwen4 GSQ-RCO IQ3_XXS"
+options=()
+for arg in "$@"; do
+    case "${arg}" in
+        --swift)
+            model="${model_dir}/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+            second_shard="${model_dir}/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf"
+            mmproj="${model_dir}/Qwen4-35B-A3B-mmproj-BF16-GSQ-RCO.gguf"
+            model_alias="swift-qwen4-35b-a3b-gsq-rco-iq3_xxs"
+            model_label="Swift Qwen4 GSQ-RCO IQ3_XXS"
+            ;;
+        --cloudroom)
+            model="${model_dir}/Qwen4-35B-A3B-Cloudroom-4bit.gguf"
+            second_shard=''
+            mmproj="${model_dir}/Qwen4-35B-A3B-Cloudroom-mmproj-BF16.gguf"
+            model_alias="qwen4-35b-a3b-cloudroom-4bit"
+            model_label="Qwen4 Cloudroom 4bit"
+            ;;
+        *) options+=("${arg}") ;;
+    esac
+done
 
 if [[ ! -x "${binary}" ]]; then
     echo "[ERROR] Run ${SCRIPT_DIR}/install-rustingstrata.sh first." >&2
@@ -14,10 +36,19 @@ if [[ ! -x "${binary}" ]]; then
 fi
 for arg in "$@"; do
     case "${arg}" in
-        --help|-h) exec "${binary}" serve --help ;;
+        --help|-h)
+            echo "Default model: Qwen4 GSQ-RCO IQ3_XXS."
+            echo "Launcher option: --swift selects the Swift Qwen4 GSQ-RCO IQ3_XXS model."
+            echo "Launcher option: --cloudroom selects the Cloudroom 4bit model and BF16 vision projector."
+            exec "${binary}" serve --help
+            ;;
     esac
 done
-for path in "${model}" "${second_shard}" "${mmproj}"; do
+required_paths=("${model}" "${mmproj}")
+if [[ -n "${second_shard}" ]]; then
+    required_paths+=("${second_shard}")
+fi
+for path in "${required_paths[@]}"; do
     if [[ ! -f "${path}" || ! -r "${path}" ]]; then
         echo "[ERROR] Required local GGUF is missing or unreadable: ${path}" >&2
         exit 1
@@ -26,7 +57,6 @@ done
 
 # Add defaults only when the caller has not supplied that option. This also
 # accepts --option=value, without passing duplicate options to the Rust CLI.
-options=("$@")
 default_option() {
     local key="$1" arg
     for arg in "${options[@]}"; do
@@ -41,7 +71,7 @@ default_option --mmproj "${mmproj}"
 # Callers may still force a backend with --backend cuda|vulkan|hip.
 default_option --gpu
 default_option --device 0
-default_option --ctx 81920
+default_option --ctx 131072
 default_option --max-tokens 32768
 default_option --kv q8
 # Use the built-in VRAM reserve. An explicit --vram-margin also enforces
@@ -53,11 +83,13 @@ threads=$((cpu_count - 1))
 default_option --threads "${threads}"
 default_option --parallel 1
 default_option --addr 0.0.0.0:9931
-default_option --allowed-hosts usbc
-default_option --alias qwen4-35b-a3b-gsq-rco-iq3_xxs
+default_option --allowed-hosts usbc,lpro,aaon
+default_option --alias "${model_alias}"
 default_option --thinking-budget 2048
 default_option --temp 1.0
 default_option --top-p 0.95
 default_option --top-k 20
-echo "==> Serving Qwen4 GSQ-RCO IQ3_XXS with RustingStrata"
+default_option --presence-penalty 0.0
+default_option --repeat-penalty 1.0
+echo "==> Serving ${model_label} with RustingStrata"
 exec "${binary}" serve "${options[@]}"
