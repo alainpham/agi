@@ -27,16 +27,19 @@ Run `llama serve` using the `llama` binary on your `PATH` with the local Qwen4 m
 LLAMA_PRESETS=/path/to/models.ini ./run-llama.sh
 ```
 
-Edit `run-llama.ini` for model paths and inference settings. Qwen4 UD-Q4_K_XL
+Edit `run-llama.ini` for model paths and inference settings. Qwen4 GSQ-RCO IQ3_XXS
 loads at startup with its vision projector. The API listens on
-`http://127.0.0.1:9931/v1`; clients select `qwen4-35b-a3b` as the model.
+`http://127.0.0.1:9931/v1`; clients select `qwen4-35b-a3b-gsq-rco-iq3-xxs` as the model.
 Command-line options override the presets. The binary must support Qwen4 and
 the `--models-preset` INI format.
 
-Cyber-Tiel is also available as `Cyber-Tiel-Coder-35B-A3B-MTP` in the same INI,
-with the old launcher's CUDA settings, 64K context and MTP drafting. It loads
-when selected by a client; Qwen4 remains the startup model. The old
-`llama-cybertiel.sh` is archived in `backup/`.
+The preset targets the i5-6500 / Intel HD 530 with 32 GB RAM: memory-mapped
+weights, 10 GPU layers, 128K context, four CPU threads and batches of 128.
+Automatic offload combined with locked model memory caused the kernel to kill
+the model process for running out of RAM. The integrated GPU shares system
+memory, so its reported free memory is not a separate VRAM budget.
+Stop other model servers first. For CPU inference, use
+`./run-llama.sh --n-gpu-layers 0`; native command-line options override the preset.
 
 ```sh
 llama-server -hf bartowski/Qwen_Qwen3.6-35B-A3B-GGUF:Q4_K_M \
