@@ -4,8 +4,8 @@ set -eu
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 INSTALL_DIR="${HOME}/.local/share/PolyStrata"
 
-config="${SCRIPT_DIR}/run-polystrata-swift-iq3xxs.json"
-# Swift Qwen4 GSQ-RCO IQ3_XXS is the default.
+config="${SCRIPT_DIR}/run-polystrata-iq3xxs.json"
+# Qwen4 GSQ-RCO IQ3_XXS is the default.
 case "${1:-}" in
     q4kxl|qwen4)
         config="${SCRIPT_DIR}/run-polystrata-q4kxl.json"
