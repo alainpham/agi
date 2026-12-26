@@ -8,7 +8,7 @@
   "--model",
   "/home/user/aimodels/llms/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
   "--max-context",
-  "81920",
+  "131072",
   "--expert-profile",
   "/home/user/aimodels/PolyStrata-data/packs/qwen4-ud-q4_k_xl/expert-profile.txt",
   "--kv",
