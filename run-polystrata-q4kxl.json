@@ -46,7 +46,7 @@
  "cuda": 13,
  "vision": {
   "exe": "/home/user/.local/bin/strata-vision",
-  "mmproj": "/home/user/aimodels/llms/Qwen4-35B-A3B-mmproj-BF16.gguf",
+  "mmproj": "/home/user/aimodels/llms/Qwen4-35B-A3B-UD-mmproj-BF16.gguf",
   "model": "/home/user/aimodels/llms/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
   "gpu": false,
   "max_tokens": 300,
