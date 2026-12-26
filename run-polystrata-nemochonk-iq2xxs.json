@@ -1,0 +1,49 @@
+{
+ "allowed_hosts": [
+  "usbc"
+ ],
+ "parallel": 1,
+ "exe": "/home/user/.local/bin/strata-poly",
+ "args": [
+  "--model",
+  "/home/user/aimodels/llms/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+  "--max-context",
+  "102400",
+  "--threads",
+  "${POLYSTRATA_THREADS}"
+ ],
+ "cwd": "/home/user/.local/share/PolyStrata",
+ "arch": "nemochonk",
+ "model_name": "nemochonk-nano-95b-a7b-preview-ud-iq2_xxs",
+ "display_name": "NemoChonk Nano 95B-A7B Preview UD-IQ2_XXS (PolyStrata)",
+ "log": "/home/user/.local/share/PolyStrata/nemochonk-iq2xxs.log",
+ "backend": "cuda",
+ "lib_dirs": [
+  "/home/user/.local/bin"
+ ],
+ "host": "127.0.0.1",
+ "port": 9931,
+ "gpu": 0,
+ "gpus_asked": true,
+ "open_browser": false,
+ "exact_top_k": true,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": 0,
+  "min_p": 0.005,
+  "presence_penalty": 0.0,
+  "repetition_penalty": 1.0
+ },
+ "fit_max_tokens": true,
+ "cuda": 13,
+ "vision": {
+  "exe": "/home/user/.local/bin/strata-vision",
+  "mmproj": "/home/user/aimodels/llms/NemoChonk-Nano-95B-A7B-Preview-mmproj-BF16.gguf",
+  "model": "/home/user/aimodels/llms/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+  "gpu": false,
+  "max_tokens": 300,
+  "threads": ${POLYSTRATA_THREADS},
+  "elastic": true
+ }
+}

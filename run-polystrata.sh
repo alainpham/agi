@@ -1,5 +1,5 @@
 #!/bin/sh
-# Serve Qwen4 through the Python API adapter using ~/.local/bin engines.
+# Serve local GGUF models through the PolyStrata Python API adapter.
 set -eu
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 INSTALL_DIR="${HOME}/.local/share/PolyStrata"
@@ -19,8 +19,12 @@ case "${1:-}" in
         config="${SCRIPT_DIR}/run-polystrata-swift-iq3xxs.json"
         shift
         ;;
+    nemochonk|nemochonk-iq2xxs|--nemochonk)
+        config="${SCRIPT_DIR}/run-polystrata-nemochonk-iq2xxs.json"
+        shift
+        ;;
     ''|--*) ;;
-    *) echo "Usage: $0 [q4kxl|iq3xxs|swift-iq3xxs] [server options]" >&2; exit 1 ;;
+    *) echo "Usage: $0 [q4kxl|iq3xxs|swift-iq3xxs|nemochonk] [server options]" >&2; exit 1 ;;
 esac
 
 SERVER_DIR="${INSTALL_DIR}/terminal"
@@ -65,23 +69,38 @@ trap 'exit 143' TERM
 runtime_config="${runtime_dir}/$(basename -- "${config}")"
 # Substitute only the calculated count, preserving other dollar expressions.
 envsubst '${POLYSTRATA_THREADS}' < "${config}" > "${runtime_config}"
-# Require both numbered shards; the engine discovers the second beside the first.
+# Check local GGUFs and prepare the NemoChonk tokenizer in the runtime directory.
 if [ "${config}" = "${SCRIPT_DIR}/run-polystrata-iq3xxs.json" ] ||
-   [ "${config}" = "${SCRIPT_DIR}/run-polystrata-swift-iq3xxs.json" ]; then
-    "${python}" - "${runtime_config}" <<'PY'
+   [ "${config}" = "${SCRIPT_DIR}/run-polystrata-swift-iq3xxs.json" ] ||
+   [ "${config}" = "${SCRIPT_DIR}/run-polystrata-nemochonk-iq2xxs.json" ]; then
+    "${python}" - "${runtime_config}" "${SERVER_DIR}" <<'PY'
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 
-cfg = json.loads(Path(sys.argv[1]).read_text())
+config_path, server_dir = map(Path, sys.argv[1:])
+cfg = json.loads(config_path.read_text())
 model = Path(cfg["args"][cfg["args"].index("--model") + 1])
-second = model.with_name(model.name.replace("-00001-of-00002.gguf", "-00002-of-00002.gguf"))
-for path in (model, second, Path(cfg["vision"]["mmproj"])):
+required_paths = [model]
+if model.name.endswith("-00001-of-00002.gguf"):
+    required_paths.append(model.with_name(model.name.removesuffix("-00001-of-00002.gguf") + "-00002-of-00002.gguf"))
+required_paths.append(Path(cfg["vision"]["mmproj"]))
+for path in required_paths:
     if not path.is_file():
         raise SystemExit(f"[ERROR] Required local GGUF is missing: {path}")
+
+if cfg["arch"] == "nemochonk":
+    subprocess.run([sys.executable, "-B", str(server_dir / "tools/strata_tokenizer.py"),
+                    "--gguf", str(model), "--out", str(config_path.parent)], check=True)
+    tokenizer_dir = config_path.parent / "tokenizer"
+    shutil.copyfile(server_dir / "serve/mistral_nemochonk.jinja", tokenizer_dir / "chat_template.jinja")
+    cfg["tokenizer"] = str(tokenizer_dir)
+    config_path.write_text(json.dumps(cfg))
 PY
 fi
-echo "==> Serving Qwen4 with ${config}"
+echo "==> Serving with ${config}"
 cd "${INSTALL_DIR}"
 "${python}" "${SERVER_DIR}/serve/server.py" \
     --engine strata --config "${runtime_config}" --host 0.0.0.0 --port 9931 "$@" &
